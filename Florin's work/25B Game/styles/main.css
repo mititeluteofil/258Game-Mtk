@@ -143,29 +143,10 @@ body {
 #battleField {
     width: 100%;
     height: 35%;
-    background-size: cover;
-    background-repeat: no-repeat;
     display: inline-block;
     left: 0;
     bottom: 0;
     z-index: 10;
-}
-
-#attackButton {
-    width: 200px;
-    height: 100px;
-    background-image: url(../img/attackButton.png);
-    background-size: contain;
-    background-repeat: no-repeat;
-    cursor: pointer;
-    z-index: 11;
-    transition-duration: 0.5s;
-    margin: auto;
-}
-
-#attackButton:hover {
-    opacity: 0.9;
-    transition-duration: 0.5s;
 }
 
 #playerDetails {
@@ -244,7 +225,598 @@ body {
     top: 0;
     margin: 0 auto;
     width: 100%;
+    position: relative;
+    overflow: hidden;
 }
+
+/* ===== BATTLE ARENA ===== */
+#battleArena {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 10%;
+    box-sizing: border-box;
+    position: relative;
+}
+
+/* ===== CHARACTER SPRITES ===== */
+.sprite {
+    position: relative;
+    width: 80px;
+    height: 120px;
+    z-index: 5;
+}
+
+.sprite-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.sprite-head {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4fc3f7, #0288d1);
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+}
+
+.sprite-torso {
+    width: 36px;
+    height: 40px;
+    background: linear-gradient(180deg, #1565c0, #0d47a1);
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 4px 4px 2px 2px;
+    box-shadow: 0 0 8px rgba(21, 101, 192, 0.4);
+}
+
+.sprite-arm {
+    width: 12px;
+    height: 36px;
+    background: linear-gradient(180deg, #1976d2, #0d47a1);
+    position: absolute;
+    top: 30px;
+    border-radius: 6px;
+    transform-origin: top center;
+}
+
+.sprite-arm-left {
+    left: 10px;
+}
+
+.sprite-arm-right {
+    right: 10px;
+}
+
+.sprite-legs {
+    width: 32px;
+    height: 35px;
+    position: absolute;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #0d47a1, #1a237e);
+    border-radius: 2px 2px 4px 4px;
+    clip-path: polygon(0 0, 100% 0, 85% 100%, 60% 70%, 40% 70%, 15% 100%);
+}
+
+.sprite-shadow {
+    width: 60px;
+    height: 12px;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.5) 0%, transparent 70%);
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.sprite-aura {
+    position: absolute;
+    top: -10px;
+    left: -15px;
+    right: -15px;
+    bottom: -10px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(79, 195, 247, 0.15) 0%, transparent 70%);
+    animation: auraPulse 2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.villain-aura {
+    background: radial-gradient(ellipse, rgba(255, 50, 50, 0.15) 0%, transparent 70%);
+    animation: villainAuraPulse 2s ease-in-out infinite;
+}
+
+/* Villain sprite colors */
+#villainSprite .sprite-head {
+    background: linear-gradient(135deg, #ef5350, #b71c1c);
+    box-shadow: 0 0 10px rgba(239, 83, 80, 0.5);
+}
+
+#villainSprite .sprite-torso {
+    background: linear-gradient(180deg, #c62828, #880e0e);
+    box-shadow: 0 0 8px rgba(198, 40, 40, 0.4);
+}
+
+#villainSprite .sprite-arm {
+    background: linear-gradient(180deg, #d32f2f, #880e0e);
+}
+
+#villainSprite .sprite-legs {
+    background: linear-gradient(180deg, #880e0e, #4a0000);
+}
+
+/* ===== IDLE ANIMATION ===== */
+.sprite.idle .sprite-body {
+    animation: idleBob 2.5s ease-in-out infinite;
+}
+
+.sprite.idle .sprite-arm-left {
+    animation: idleArmSwing 3s ease-in-out infinite;
+}
+
+.sprite.idle .sprite-arm-right {
+    animation: idleArmSwing 3s ease-in-out infinite reverse;
+}
+
+@keyframes idleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes idleArmSwing {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(8deg); }
+}
+
+@keyframes auraPulse {
+    0%, 100% { opacity: 0.4; transform: scale(1) translateX(-50%); left: -15px; }
+    50% { opacity: 0.8; transform: scale(1.15) translateX(-50%); left: -15px; }
+}
+
+@keyframes villainAuraPulse {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+/* ===== PHYSICAL STRIKE ANIMATION ===== */
+.sprite.attack-physical .sprite-body {
+    animation: physicalLunge 0.4s ease-out forwards;
+}
+
+.sprite.attack-physical .sprite-arm-right {
+    animation: physicalPunch 0.4s ease-out forwards;
+}
+
+@keyframes physicalLunge {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(120px) translateY(-10px); }
+    60% { transform: translateX(120px); }
+    100% { transform: translateX(0); }
+}
+
+@keyframes physicalPunch {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(-90deg); }
+    50% { transform: rotate(-120deg); }
+    100% { transform: rotate(0deg); }
+}
+
+/* ===== MAGIC BLAST ANIMATION ===== */
+.sprite.attack-magic .sprite-body {
+    animation: magicCast 0.6s ease-out forwards;
+}
+
+.sprite.attack-magic .sprite-arm-left,
+.sprite.attack-magic .sprite-arm-right {
+    animation: magicArmsUp 0.6s ease-out forwards;
+}
+
+.sprite.attack-magic .sprite-head {
+    animation: magicGlow 0.6s ease-out forwards;
+}
+
+@keyframes magicCast {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-15px) scale(1.05); }
+    60% { transform: translateY(-15px) scale(1.05); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes magicArmsUp {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(-70deg); }
+    60% { transform: rotate(-70deg); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes magicGlow {
+    0% { box-shadow: 0 0 10px rgba(79, 195, 247, 0.5); }
+    30% { box-shadow: 0 0 30px rgba(130, 100, 255, 1), 0 0 60px rgba(130, 100, 255, 0.5); }
+    60% { box-shadow: 0 0 30px rgba(130, 100, 255, 1), 0 0 60px rgba(130, 100, 255, 0.5); }
+    100% { box-shadow: 0 0 10px rgba(79, 195, 247, 0.5); }
+}
+
+/* ===== HEAVY SLAM ANIMATION ===== */
+.sprite.attack-heavy .sprite-body {
+    animation: heavySlam 0.7s ease-out forwards;
+}
+
+.sprite.attack-heavy .sprite-arm-left,
+.sprite.attack-heavy .sprite-arm-right {
+    animation: heavySlamArms 0.7s ease-out forwards;
+}
+
+@keyframes heavySlam {
+    0% { transform: translateX(0) translateY(0); }
+    20% { transform: translateX(0) translateY(-30px) scale(1.1); }
+    50% { transform: translateX(100px) translateY(10px) scale(1.15); }
+    60% { transform: translateX(100px) translateY(0) scale(1); }
+    100% { transform: translateX(0) translateY(0) scale(1); }
+}
+
+@keyframes heavySlamArms {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(-45deg); }
+    50% { transform: rotate(30deg); }
+    100% { transform: rotate(0deg); }
+}
+
+/* ===== VILLAIN ATTACK ANIMATION ===== */
+#villainSprite.attack-villain .sprite-body {
+    animation: villainStrike 0.4s ease-out forwards;
+}
+
+#villainSprite.attack-villain .sprite-arm-left {
+    animation: villainPunch 0.4s ease-out forwards;
+}
+
+@keyframes villainStrike {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(-100px) translateY(-5px); }
+    60% { transform: translateX(-100px); }
+    100% { transform: translateX(0); }
+}
+
+@keyframes villainPunch {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(90deg); }
+    50% { transform: rotate(120deg); }
+    100% { transform: rotate(0deg); }
+}
+
+/* ===== DAMAGE TAKEN / HIT REACTION ===== */
+.sprite.hit-react .sprite-body {
+    animation: hitRecoil 0.3s ease-out forwards;
+}
+
+@keyframes hitRecoil {
+    0% { transform: translateX(0); filter: brightness(1); }
+    20% { transform: translateX(-15px); filter: brightness(2); }
+    40% { transform: translateX(10px); filter: brightness(1.5); }
+    60% { transform: translateX(-5px); filter: brightness(1.2); }
+    100% { transform: translateX(0); filter: brightness(1); }
+}
+
+#playerSprite.hit-react .sprite-body {
+    animation: playerHitRecoil 0.3s ease-out forwards;
+}
+
+@keyframes playerHitRecoil {
+    0% { transform: translateX(0); filter: brightness(1); }
+    20% { transform: translateX(15px); filter: brightness(2); }
+    40% { transform: translateX(-10px); filter: brightness(1.5); }
+    60% { transform: translateX(5px); filter: brightness(1.2); }
+    100% { transform: translateX(0); filter: brightness(1); }
+}
+
+/* ===== SCREEN SHAKE ===== */
+.screen-shake {
+    animation: screenShake 0.3s ease-out;
+}
+
+@keyframes screenShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-4px, 2px); }
+    40% { transform: translate(4px, -2px); }
+    60% { transform: translate(-2px, 4px); }
+    80% { transform: translate(2px, -4px); }
+}
+
+.screen-shake-heavy {
+    animation: screenShakeHeavy 0.5s ease-out;
+}
+
+@keyframes screenShakeHeavy {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-8px, 4px); }
+    20% { transform: translate(8px, -6px); }
+    30% { transform: translate(-6px, 8px); }
+    40% { transform: translate(6px, -4px); }
+    50% { transform: translate(-4px, 6px); }
+    60% { transform: translate(4px, -2px); }
+    70% { transform: translate(-2px, 4px); }
+    80% { transform: translate(2px, -2px); }
+}
+
+/* ===== HIT EFFECTS ===== */
+#hitEffectsLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+}
+
+.hit-spark {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hit-spark.active-physical {
+    background: radial-gradient(circle, #fff 0%, #ffd54f 50%, #ff6f00 100%);
+    box-shadow: 0 0 10px #ff9800, 0 0 20px #ff6f00;
+    animation: sparkBurst 0.4s ease-out forwards;
+}
+
+.hit-spark.active-magic {
+    background: radial-gradient(circle, #fff 0%, #b388ff 50%, #7c4dff 100%);
+    box-shadow: 0 0 12px #b388ff, 0 0 24px #7c4dff;
+    animation: sparkBurst 0.5s ease-out forwards;
+}
+
+.hit-spark.active-heavy {
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle, #fff 0%, #ff8a80 50%, #d50000 100%);
+    box-shadow: 0 0 15px #ff5252, 0 0 30px #d50000;
+    animation: sparkBurstHeavy 0.5s ease-out forwards;
+}
+
+@keyframes sparkBurst {
+    0% { opacity: 1; transform: scale(0.5) translate(0, 0); }
+    50% { opacity: 0.8; transform: scale(1.5); }
+    100% { opacity: 0; transform: scale(0.2); }
+}
+
+@keyframes sparkBurstHeavy {
+    0% { opacity: 1; transform: scale(0.5); }
+    30% { opacity: 1; transform: scale(2.5); }
+    100% { opacity: 0; transform: scale(0.3); }
+}
+
+/* Magic Orb Projectile */
+.magic-orb {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #e1bee7 0%, #9c27b0 40%, #4a148c 100%);
+    box-shadow: 0 0 15px #ce93d8, 0 0 30px #9c27b0, 0 0 45px #4a148c;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 25;
+}
+
+.magic-orb.active {
+    animation: orbFly 0.5s ease-in forwards;
+}
+
+@keyframes orbFly {
+    0% { opacity: 1; left: 18%; top: 40%; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1.3); }
+    80% { opacity: 1; left: 65%; top: 45%; transform: scale(1); }
+    100% { opacity: 0; left: 68%; top: 45%; transform: scale(2); }
+}
+
+/* Heavy Slam Wave */
+.slam-wave {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 82, 82, 0.6) 0%, rgba(213, 0, 0, 0.3) 50%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 15;
+    top: 70%;
+    left: 60%;
+    transform: translate(-50%, -50%);
+}
+
+.slam-wave.active {
+    animation: slamExpand 0.6s ease-out forwards;
+}
+
+@keyframes slamExpand {
+    0% { width: 0; height: 0; opacity: 1; }
+    50% { width: 250px; height: 100px; opacity: 0.7; }
+    100% { width: 400px; height: 160px; opacity: 0; }
+}
+
+/* ===== DAMAGE NUMBERS ===== */
+#damageNumbers {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 30;
+}
+
+.damage-number {
+    position: absolute;
+    font-weight: 900;
+    font-size: 22px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    pointer-events: none;
+    z-index: 31;
+    animation: damageFloat 1s ease-out forwards;
+}
+
+.damage-number.physical {
+    color: #ffd54f;
+}
+
+.damage-number.magic {
+    color: #ce93d8;
+}
+
+.damage-number.heavy {
+    color: #ff5252;
+    font-size: 30px;
+}
+
+.damage-number.villain-dmg {
+    color: #ff1744;
+    font-size: 18px;
+}
+
+@keyframes damageFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    20% { transform: translateY(-15px) scale(1.3); }
+    100% { opacity: 0; transform: translateY(-60px) scale(0.7); }
+}
+
+/* ===== ATTACK BUTTONS ===== */
+#attackButtons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    padding-top: 20px;
+}
+
+.attack-btn {
+    width: 110px;
+    height: 90px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+#physicalAttack {
+    background: linear-gradient(135deg, #ff8f00, #e65100);
+    box-shadow: 0 4px 15px rgba(230, 81, 0, 0.4);
+}
+
+#physicalAttack:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(230, 81, 0, 0.6);
+}
+
+#magicAttack {
+    background: linear-gradient(135deg, #9c27b0, #4a148c);
+    box-shadow: 0 4px 15px rgba(156, 39, 176, 0.4);
+}
+
+#magicAttack:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(156, 39, 176, 0.6);
+}
+
+#heavyAttack {
+    background: linear-gradient(135deg, #d32f2f, #b71c1c);
+    box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+}
+
+#heavyAttack:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(211, 47, 47, 0.6);
+}
+
+.attack-btn:active {
+    transform: translateY(1px) scale(0.95);
+}
+
+.attack-btn .icon {
+    font-size: 28px;
+    color: white;
+}
+
+.attack-label {
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.attack-desc {
+    color: rgba(255,255,255,0.7);
+    font-size: 10px;
+}
+
+.attack-btn.on-cooldown {
+    filter: grayscale(60%) brightness(0.6);
+    cursor: default;
+    pointer-events: none;
+}
+
+.attack-btn.on-cooldown::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    animation: cooldownSweep 0.5s linear forwards;
+}
+
+@keyframes cooldownSweep {
+    0% { clip-path: inset(0 0 0 0); }
+    100% { clip-path: inset(0 0 100% 0); }
+}
+
+/* ===== VILLAIN-SPECIFIC COLORS PER STAGE ===== */
+.villain-hawkeye .sprite-head { background: linear-gradient(135deg, #7b1fa2, #4a148c) !important; }
+.villain-hawkeye .sprite-torso { background: linear-gradient(180deg, #6a1b9a, #38006b) !important; }
+.villain-hawkeye .sprite-arm { background: linear-gradient(180deg, #7b1fa2, #38006b) !important; }
+.villain-hawkeye .sprite-legs { background: linear-gradient(180deg, #38006b, #1a0033) !important; }
+
+.villain-captain .sprite-head { background: linear-gradient(135deg, #1565c0, #0d47a1) !important; }
+.villain-captain .sprite-torso { background: linear-gradient(180deg, #c62828, #0d47a1) !important; }
+.villain-captain .sprite-arm { background: linear-gradient(180deg, #1565c0, #0d47a1) !important; }
+.villain-captain .sprite-legs { background: linear-gradient(180deg, #0d47a1, #002171) !important; }
+
+.villain-hulk .sprite-head { background: linear-gradient(135deg, #4caf50, #1b5e20) !important; }
+.villain-hulk .sprite-torso { background: linear-gradient(180deg, #388e3c, #1b5e20) !important; }
+.villain-hulk .sprite-arm { background: linear-gradient(180deg, #43a047, #1b5e20) !important; }
+.villain-hulk .sprite-legs { background: linear-gradient(180deg, #2e7d32, #0a3d0a) !important; }
+.villain-hulk { transform: scale(1.4); transform-origin: bottom center; }
+
+.villain-ironman .sprite-head { background: linear-gradient(135deg, #ffd600, #ff6f00) !important; }
+.villain-ironman .sprite-torso { background: linear-gradient(180deg, #d32f2f, #b71c1c) !important; }
+.villain-ironman .sprite-arm { background: linear-gradient(180deg, #ffd600, #ff6f00) !important; }
+.villain-ironman .sprite-legs { background: linear-gradient(180deg, #d32f2f, #8e0000) !important; }
+
+.villain-thor .sprite-head { background: linear-gradient(135deg, #fdd835, #f9a825) !important; }
+.villain-thor .sprite-torso { background: linear-gradient(180deg, #37474f, #263238) !important; }
+.villain-thor .sprite-arm { background: linear-gradient(180deg, #546e7a, #263238) !important; }
+.villain-thor .sprite-legs { background: linear-gradient(180deg, #263238, #000a12) !important; }
+.villain-thor { transform: scale(1.3); transform-origin: bottom center; }
 
 .statsPoint {
     color: white;

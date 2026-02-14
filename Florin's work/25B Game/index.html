@@ -71,9 +71,58 @@
                 <div id="playerRealExp"></div>
             </div>
             <div id="mainView">
+                <div id="battleArena">
+                    <div id="playerSprite" class="sprite idle">
+                        <div class="sprite-body">
+                            <div class="sprite-head"></div>
+                            <div class="sprite-torso"></div>
+                            <div class="sprite-arm sprite-arm-left"></div>
+                            <div class="sprite-arm sprite-arm-right"></div>
+                            <div class="sprite-legs"></div>
+                        </div>
+                        <div class="sprite-shadow"></div>
+                        <div class="sprite-aura"></div>
+                    </div>
+                    <div id="hitEffectsLayer">
+                        <div class="hit-spark" id="spark1"></div>
+                        <div class="hit-spark" id="spark2"></div>
+                        <div class="hit-spark" id="spark3"></div>
+                        <div class="hit-spark" id="spark4"></div>
+                        <div class="magic-orb" id="magicOrb"></div>
+                        <div class="slam-wave" id="slamWave"></div>
+                    </div>
+                    <div id="villainSprite" class="sprite idle">
+                        <div class="sprite-body">
+                            <div class="sprite-head"></div>
+                            <div class="sprite-torso"></div>
+                            <div class="sprite-arm sprite-arm-left"></div>
+                            <div class="sprite-arm sprite-arm-right"></div>
+                            <div class="sprite-legs"></div>
+                        </div>
+                        <div class="sprite-shadow"></div>
+                        <div class="sprite-aura villain-aura"></div>
+                    </div>
+                </div>
+                <div id="damageNumbers"></div>
             </div>
             <div id="battleField">
-                <div id="attackButton"></div>
+                <div id="attackButtons">
+                    <div class="attack-btn" id="physicalAttack" onclick="playerAttack('physical')">
+                        <span class="icon" data-icon="&#xe0e8;"></span>
+                        <span class="attack-label">Strike</span>
+                        <span class="attack-desc">AD damage</span>
+                    </div>
+                    <div class="attack-btn" id="magicAttack" onclick="playerAttack('magic')">
+                        <span class="icon" data-icon="&#xe176;"></span>
+                        <span class="attack-label">Arcane</span>
+                        <span class="attack-desc">AP damage</span>
+                    </div>
+                    <div class="attack-btn" id="heavyAttack" onclick="playerAttack('heavy')">
+                        <span class="icon" data-icon="&#xe107;"></span>
+                        <span class="attack-label">Slam</span>
+                        <span class="attack-desc">AD+AP</span>
+                    </div>
+                </div>
             </div>
         </div><div class="stats">
             <div id="vilainContainer">
