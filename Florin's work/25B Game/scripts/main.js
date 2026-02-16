@@ -265,6 +265,19 @@ function launchGame(stage) {
     }
 
 
+    var villainSprite = document.getElementById("villainSprite");
+    villainSprite.className = 'sprite idle';
+    var villainThemes = ['villain-hawkeye', 'villain-captain', 'villain-hulk', 'villain-ironman', 'villain-thor'];
+    villainSprite.classList.add(villainThemes[stage - 1]);
+
+    var playerSprite = document.getElementById("playerSprite");
+    playerSprite.className = 'sprite idle';
+
+    attackCooldown = false;
+    document.querySelectorAll('.attack-btn').forEach(function(btn) {
+        btn.classList.remove('on-cooldown');
+    });
+
     initialPHealth = currentPlayer.hp;
     initialVHealth = currentVilain.hp;
 
@@ -373,7 +386,31 @@ function timedAttack() {
 }
 
 function vilainAtk() {
-    currentPlayer.hp -= currentVilain.ad - 0.1 * currentPlayer.armor + currentVilain.ap - 0.3 * currentPlayer.mr;
+    var damage = currentVilain.ad - 0.1 * currentPlayer.armor + currentVilain.ap - 0.3 * currentPlayer.mr;
+    if (damage < 1) damage = 1;
+    currentPlayer.hp -= damage;
+
+    var villainSprite = document.getElementById("villainSprite");
+    var playerSprite = document.getElementById("playerSprite");
+
+    villainSprite.classList.remove('idle');
+    villainSprite.classList.add('attack-villain');
+
+    setTimeout(function() {
+        playerSprite.classList.remove('idle');
+        playerSprite.classList.add('hit-react');
+        spawnDamageNumber(Math.floor(damage), 'villain', 'player');
+        document.getElementById("mainView").classList.add('screen-shake');
+    }, 200);
+
+    setTimeout(function() {
+        villainSprite.classList.remove('attack-villain');
+        villainSprite.classList.add('idle');
+        playerSprite.classList.remove('hit-react');
+        playerSprite.classList.add('idle');
+        document.getElementById("mainView").classList.remove('screen-shake');
+    }, 450);
+
     if (currentPlayer.hp <= 0) {
         currentPlayer.hp = 0;
         clearInterval(villainAttack);
@@ -388,57 +425,176 @@ function vilainAtk() {
     player.Rhealth.style.width = width + '%';
 }
 
-button = document.getElementById("attackButton");
-button.onclick = function () {
-    // var number = Math.floor(Math.random() * 4)+1;
-    // var audio = new Audio('sounds/'+number+'.mp3');
-    // audio.play(); 
+var attackCooldown = false;
 
-    if (isPaused == 0) {
-        currentVilain.hp -= currentPlayer.ad - 0.1 * currentVilain.armor + currentPlayer.ap - 0.3 * currentVilain.mr;
-        currentPlayer.exp += (currentPlayer.ad - 0.1 * currentVilain.armor + currentPlayer.ap - 0.3 * currentVilain.mr) / 3;
-        if (currentVilain.hp <= 0) {
-            currentVilain.hp = 0;
-            clearInterval(villainAttack);
+function playerAttack(type) {
+    if (isPaused == 1 || attackCooldown) return;
 
+    attackCooldown = true;
+    var damage = 0;
+    var animClass = '';
+    var sparkClass = '';
+    var cooldownTime = 0;
 
+    switch(type) {
+        case 'physical':
+            damage = (currentPlayer.ad * 1.5) - (0.1 * currentVilain.armor) + (currentPlayer.ap * 0.2) - (0.1 * currentVilain.mr);
+            animClass = 'attack-physical';
+            sparkClass = 'active-physical';
+            cooldownTime = 500;
+            break;
+        case 'magic':
+            damage = (currentPlayer.ad * 0.2) - (0.05 * currentVilain.armor) + (currentPlayer.ap * 2.0) - (0.3 * currentVilain.mr);
+            animClass = 'attack-magic';
+            sparkClass = 'active-magic';
+            cooldownTime = 700;
+            break;
+        case 'heavy':
+            damage = (currentPlayer.ad * 1.2) - (0.1 * currentVilain.armor) + (currentPlayer.ap * 1.2) - (0.2 * currentVilain.mr);
+            animClass = 'attack-heavy';
+            sparkClass = 'active-heavy';
+            cooldownTime = 900;
+            break;
+    }
+
+    if (damage < 1) damage = 1;
+
+    var playerSprite = document.getElementById("playerSprite");
+    var villainSprite = document.getElementById("villainSprite");
+
+    playerSprite.classList.remove('idle');
+    playerSprite.classList.add(animClass);
+
+    var hitDelay = type === 'magic' ? 300 : type === 'heavy' ? 350 : 200;
+
+    setTimeout(function() {
+        triggerHitEffects(type, sparkClass);
+        villainSprite.classList.remove('idle');
+        villainSprite.classList.add('hit-react');
+        spawnDamageNumber(Math.floor(damage), type, 'villain');
+
+        if (type === 'heavy') {
+            document.getElementById("mainView").classList.add('screen-shake-heavy');
+        } else {
+            document.getElementById("mainView").classList.add('screen-shake');
+        }
+    }, hitDelay);
+
+    currentVilain.hp -= damage;
+    currentPlayer.exp += damage / 3;
+
+    if (currentVilain.hp <= 0) {
+        currentVilain.hp = 0;
+        clearInterval(villainAttack);
+        setTimeout(function() {
             document.body.removeAttribute("style");
             finishGame(1);
-        }
-
-        width = (100 * currentVilain.hp) / initialVHealth;
-        if (width > 100) {
-            width = 100;
-        }
-        vilain.Rhealth.style.width = width + '%';
-
-        width = (100 * currentPlayer.exp) / currentPlayer.expNeeded;
-        if (currentPlayer.exp >= currentPlayer.expNeeded) {
-            width = 0;
-            currentPlayer.exp = 0;
-            currentPlayer.expNeeded = (currentPlayer.expNeeded * 1.65);
-
-            var level = currentPlayer.getLevel();
-            level += 1;
-            currentPlayer.setLevel(level);
-
-            var sts = currentPlayer.getSts();
-            sts += 10;
-            currentPlayer.setSts(sts);
-            player = document.getElementById("playerDetails");
-
-            var pcs = currentPlayer.getPieces();
-            pcs += 5;
-            currentPlayer.setPieces(pcs);
-            player = document.getElementById("playerDetails");
-
-            player.textContent = currentPlayer.name + " (level: " + currentPlayer.getLevel() + " / " + currentPlayer.getSts() + " points / " + currentPlayer.getPieces() + " pieces)";
-
-            statsUpdate();
-        }
-        player.exp.style.width = width + '%';
+        }, 600);
     }
-};
+
+    width = (100 * currentVilain.hp) / initialVHealth;
+    if (width > 100) width = 100;
+    vilain.Rhealth.style.width = width + '%';
+
+    width = (100 * currentPlayer.exp) / currentPlayer.expNeeded;
+    if (currentPlayer.exp >= currentPlayer.expNeeded) {
+        width = 0;
+        currentPlayer.exp = 0;
+        currentPlayer.expNeeded = (currentPlayer.expNeeded * 1.65);
+
+        var level = currentPlayer.getLevel();
+        level += 1;
+        currentPlayer.setLevel(level);
+
+        var sts = currentPlayer.getSts();
+        sts += 10;
+        currentPlayer.setSts(sts);
+        player = document.getElementById("playerDetails");
+
+        var pcs = currentPlayer.getPieces();
+        pcs += 5;
+        currentPlayer.setPieces(pcs);
+        player = document.getElementById("playerDetails");
+
+        player.textContent = currentPlayer.name + " (level: " + currentPlayer.getLevel() + " / " + currentPlayer.getSts() + " points / " + currentPlayer.getPieces() + " pieces)";
+
+        statsUpdate();
+    }
+    player.exp.style.width = width + '%';
+
+    var btnId = type === 'physical' ? 'physicalAttack' : type === 'magic' ? 'magicAttack' : 'heavyAttack';
+    document.getElementById(btnId).classList.add('on-cooldown');
+
+    setTimeout(function() {
+        playerSprite.classList.remove(animClass);
+        playerSprite.classList.add('idle');
+        villainSprite.classList.remove('hit-react');
+        villainSprite.classList.add('idle');
+        document.getElementById("mainView").classList.remove('screen-shake', 'screen-shake-heavy');
+        clearHitEffects();
+    }, cooldownTime);
+
+    setTimeout(function() {
+        document.getElementById(btnId).classList.remove('on-cooldown');
+        attackCooldown = false;
+    }, cooldownTime);
+}
+
+function triggerHitEffects(type, sparkClass) {
+    var sparks = document.querySelectorAll('.hit-spark');
+    var villainRect = document.getElementById('villainSprite');
+    var arenaRect = document.getElementById('battleArena');
+
+    if (type === 'magic') {
+        var orb = document.getElementById('magicOrb');
+        orb.classList.add('active');
+        setTimeout(function() { orb.classList.remove('active'); }, 550);
+    }
+
+    if (type === 'heavy') {
+        var wave = document.getElementById('slamWave');
+        wave.classList.add('active');
+        setTimeout(function() { wave.classList.remove('active'); }, 650);
+    }
+
+    sparks.forEach(function(spark, i) {
+        spark.style.left = (62 + (Math.random() * 12 - 6)) + '%';
+        spark.style.top = (35 + (Math.random() * 30)) + '%';
+        spark.classList.add(sparkClass);
+        spark.style.animationDelay = (i * 0.05) + 's';
+    });
+}
+
+function clearHitEffects() {
+    var sparks = document.querySelectorAll('.hit-spark');
+    sparks.forEach(function(spark) {
+        spark.classList.remove('active-physical', 'active-magic', 'active-heavy');
+        spark.style.animationDelay = '0s';
+    });
+}
+
+function spawnDamageNumber(damage, type, target) {
+    var container = document.getElementById('damageNumbers');
+    var dmgEl = document.createElement('div');
+    dmgEl.classList.add('damage-number');
+
+    if (target === 'villain') {
+        dmgEl.classList.add(type);
+        dmgEl.style.left = (58 + Math.random() * 15) + '%';
+        dmgEl.style.top = (25 + Math.random() * 20) + '%';
+    } else {
+        dmgEl.classList.add('villain-dmg');
+        dmgEl.style.left = (15 + Math.random() * 15) + '%';
+        dmgEl.style.top = (25 + Math.random() * 20) + '%';
+    }
+
+    dmgEl.textContent = '-' + damage;
+    container.appendChild(dmgEl);
+
+    setTimeout(function() {
+        if (dmgEl.parentNode) dmgEl.parentNode.removeChild(dmgEl);
+    }, 1000);
+}
 
 function loadStage(stage) {
     if (stage <= currentPlayer.getStage()) {
